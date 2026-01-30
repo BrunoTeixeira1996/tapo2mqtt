@@ -16,11 +16,13 @@ import (
 )
 
 var (
-	mqttBroker = flag.String("mqtt_broker", "tcp://brun0-pi.lan:8090", "MQTT broker address")
-	mqttPrefix = flag.String("mqtt_topic", "github.com/BrunoTeixeira1996/tapop110tomqtt/", "MQTT topic prefix")
-	tapoIp     = flag.String("tapo_ip", "192.168.50.7", "ip of the tapo plug")
-	tapoEmail  = flag.String("tapo_email", "", "email of the tapo account")
-	tapoPass   = flag.String("tapo_password", "", "password of the tapo account")
+	mqttBroker   = flag.String("mqtt_broker", "tcp://brun0-pi.lan:8090", "MQTT broker address")
+	mqttPrefix   = flag.String("mqtt_topic", "github.com/BrunoTeixeira1996/tapop110tomqtt/", "MQTT topic prefix")
+	mqttUsername = flag.String("mqtt_username", "", "MQTT username")
+	mqttPassword = flag.String("mqtt_password", "", "MQTT password")
+	tapoIp       = flag.String("tapo_ip", "192.168.50.7", "ip of the tapo plug")
+	tapoEmail    = flag.String("tapo_email", "", "email of the tapo account")
+	tapoPass     = flag.String("tapo_password", "", "password of the tapo account")
 )
 
 type tapoplug struct {
@@ -234,6 +236,12 @@ func run() error {
 	tp.init()
 
 	opts := mqtt.NewClientOptions().AddBroker(*mqttBroker)
+	if *mqttUsername != "" && *mqttPassword != "" {
+		log.Print("MQTT Username and password were provided")
+	}
+	opts.SetUsername(*mqttUsername)
+	opts.SetPassword(*mqttPassword)
+
 	clientID := "https://github.com/BrunoTeixeira1996/tapop1102mqtt"
 	if hostname, err := os.Hostname(); err == nil {
 		clientID += "@" + hostname
